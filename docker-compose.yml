@@ -1,0 +1,18 @@
+  services:
+    mysql:
+      image: mysql:latest
+      container_name: mysql_chat
+      restart: always
+      environment:
+        MYSQL_ROOT_PASSWORD: safe
+        MYSQL_DATABASE: chatdb  
+        MYSQL_USER: ramda 
+        MYSQL_PASSWORD: safe
+      ports:
+          - "3307:3306"
+      volumes:
+        - mysql_data:/var/lib/mysql
+        - ./init.sql:/docker-entrypoint-initdb.d/init.sql   
+  volumes:
+     mysql_data:
+      driver: local
