@@ -1,5 +1,5 @@
 using backend.Clase;
-using MySqlX.XDevAPI;
+using MySql.Data.MySqlClient;
 using System.Data;
 using System.Net;
 using System.Net.Sockets;
@@ -69,9 +69,11 @@ namespace backend
                         try
                         {
                             int sep = mensajeRecibido.IndexOf(':');
-                            string usuario = (sep > 0) ? mensajeRecibido.Substring(0, sep).Trim().Replace("'", "''") : "Anon";
-                            string contenido = (sep > 0) ? mensajeRecibido.Substring(sep + 1).Trim().Replace("'", "''") : mensajeRecibido.Replace("'", "''");
-                            dt.ejecutarComando($"INSERT INTO mensajes (usuario, contenido) VALUES ('{usuario}', '{contenido}')");
+                            string usuario = (sep > 0) ? mensajeRecibido.Substring(0, sep).Trim() : "Anon";
+                            string contenido = (sep > 0) ? mensajeRecibido.Substring(sep + 1).Trim() : mensajeRecibido;
+                            dt.ejecutarComando("INSERT INTO mensajes (usuario, contenido) VALUES (@usuario, @contenido)",
+                                new MySqlParameter("@usuario", usuario),
+                                new MySqlParameter("@contenido", contenido));
                         }
                         catch {  }
                     });

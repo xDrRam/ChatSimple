@@ -1,5 +1,4 @@
-﻿using MySqlX.XDevAPI;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -25,16 +24,17 @@ namespace backend
                 while (cliente != null && cliente.Connected)
                 {
                     string mensaje = await reader.ReadLineAsync();
-                    if (mensaje != null)
-                    {
-                        rtbHistorial.Invoke((MethodInvoker)(() => rtbHistorial.AppendText(mensaje + "\r\n")));
-                    }
+                    // null significa que el servidor cerró la conexión
+                    if (mensaje == null) break;
+                    rtbHistorial.Invoke((MethodInvoker)(() => rtbHistorial.AppendText(mensaje + "\r\n")));
                 }
             }
-            catch
+            catch (IOException)
             {
-                rtbHistorial.Invoke((MethodInvoker)(() => rtbHistorial.AppendText("Desconectado.\r\n")));
+                // Se perdió la conexión
             }
+            writer = null;
+            if (!IsDisposed) rtbHistorial.AppendText("Desconectado.\r\n");
         }
 
         private async void btnIniciar_Click(object sender, EventArgs e)
@@ -61,11 +61,24 @@ namespace backend
         {
             if (string.IsNullOrWhiteSpace(txtMensaje.Text)) return;
 
+            if (writer == null)
+            {
+                MessageBox.Show("Primero conéctate al servidor.");
+                return;
+            }
+
             string mensajeFormateado = $"{txtNombre.Text}: {txtMensaje.Text}";
-            await writer.WriteLineAsync(mensajeFormateado);
 
             // Enviamos al servidor
-            await writer.WriteLineAsync(mensajeFormateado);
+            try
+            {
+                await writer.WriteLineAsync(mensajeFormateado);
+            }
+            catch (IOException)
+            {
+                MessageBox.Show("No se pudo enviar el mensaje. Se perdió la conexión.");
+                return;
+            }
 
             // Lo ponemos en nuestro propio historial
             rtbHistorial.AppendText($"[Yo] {mensajeFormateado}\r\n");

@@ -4,12 +4,12 @@
       container_name: mysql_chat
       restart: always
       environment:
-        MYSQL_ROOT_PASSWORD: safe
+        MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Copia .env.example como .env}
         MYSQL_DATABASE: chatdb  
         MYSQL_USER: ramda 
-        MYSQL_PASSWORD: safe
+        MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Copia .env.example como .env}
       ports:
-          - "3307:3306"
+          - "127.0.0.1:3307:3306"
       volumes:
         - mysql_data:/var/lib/mysql
         - ./init.sql:/docker-entrypoint-initdb.d/init.sql   

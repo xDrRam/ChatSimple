@@ -6,7 +6,10 @@ namespace backend.Clase
     internal class Datos
     {
 
-        string cadenaConexion = "server=localhost;user=ramda;password=safe;database=chatdb";
+        // La contraseña no va en el código. Se lee de una variable de entorno (ver README.md).
+        private readonly string cadenaConexion =
+            Environment.GetEnvironmentVariable("CHAT_DB")
+            ?? throw new InvalidOperationException("Falta la variable de entorno CHAT_DB. Revisa README.md.");
         MySqlConnection conexion;
 
         private void Conectar()
@@ -58,12 +61,13 @@ namespace backend.Clase
             }
         }
 
-        public bool ejecutarComando(string comando)
+        public bool ejecutarComando(string comando, params MySqlParameter[] parametros)
         {
             try
             {
                 Conectar();
                 MySqlCommand cmd = new MySqlCommand(comando, conexion);
+                cmd.Parameters.AddRange(parametros);
                 cmd.ExecuteNonQuery();
                 return true;
 
